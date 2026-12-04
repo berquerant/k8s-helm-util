@@ -5,16 +5,16 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/test.yml':
         - 'actions/checkout@v7.0.1'
-        - 'berquerant/reusable-workflows@v0.10.1'
+        - 'berquerant/reusable-workflows@v0.10.2'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'berquerant/reusable-workflows@v0.10.1':
-        ref: 'v0.10.1'
-        commit: 'sha1-bc9ef0622de45b9321acbdf485d0b451ee111a06'
+    'berquerant/reusable-workflows@v0.10.2':
+        ref: 'v0.10.2'
+        commit: 'sha1-d661a102b207323326290e27e829988a5ff0944a'
         owner_id: 41062858
         repo_id: 1467715772
         uses:
