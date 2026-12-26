@@ -14,7 +14,7 @@ __KHU_TEMPDIRS=()
 
 __cleanup_tempdirs() {
   local __d
-  for __d in "${__KHU_TEMPDIRS[@]}"; do
+  for __d in ${__KHU_TEMPDIRS[@]+"${__KHU_TEMPDIRS[@]}"}; do
     if [[ -n "$__d" && -d "$__d" ]]; then
       rm -rf -- "$__d"
     fi
