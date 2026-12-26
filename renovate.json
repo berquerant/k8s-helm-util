@@ -6,11 +6,24 @@
   "customManagers": [
     {
       "customType": "regex",
-      "fileMatch": [
-        "^scripts/install_deps\\.sh$"
+      "managerFilePatterns": [
+        "/^scripts/install_deps\\.sh$/"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>.*?) depName=(?<depName>.*?)\\n(?:[A-Z_]+_VERSION)=\"(?<currentValue>.*?)\""
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Group non-major CLI tools installed via scripts/install_deps.sh",
+      "groupName": "helm-tools({{updateType}})",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
       ]
     }
   ],
