@@ -42,7 +42,8 @@ esac
 readonly chart="$1"
 shift
 
-chartd="$(tempdir)"
+chartd=""
+tempdir chartd
 run_with_debug fetch "$chart" "$chartd" "$(find_version "$@")"
 build_schema "$chartd"
 

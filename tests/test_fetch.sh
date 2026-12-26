@@ -149,11 +149,49 @@ test_local_copy_absolute_path() {
   assert_equals "1" "$([[ -f "${dest_dir}/Chart.yaml" ]] && echo 1 || echo 0)" "Chart.yaml copied using absolute path"
 }
 
+# Test 6: Remote fetch with DEBUG=1 retains tempdir and succeeds
+test_remote_fetch_debug_mode() {
+  test_log "Test Suite: Remote fetch with DEBUG=1"
+  local dest_dir="${TMP_DIR}/dest-remote-debug"
+
+  local output exit_code
+  output=$(DEBUG=1 PATH="${MOCK_BIN_DIR}:${PATH}" "${TARGET_SCRIPT}" "bitnami/redis" "${dest_dir}" "17.3.1" 2>&1)
+  exit_code=$?
+
+  assert_exit_code 0 "$exit_code" "fetch.sh remote fetch succeeds under DEBUG=1"
+  assert_equals "1" "$([[ -f "${dest_dir}/Chart.yaml" ]] && echo 1 || echo 0)" "Chart.yaml extracted under DEBUG=1"
+  local created_dir
+  created_dir=$(printf '%s\n' "${output}" | sed -n 's/.*tempdir: //p' | head -n 1)
+  assert_equals "1" "$([[ -n "${created_dir}" && -d "${created_dir}" ]] && echo 1 || echo 0)" "Tempdir retained under DEBUG=1 for inspection"
+  if [[ -n "${created_dir}" && -d "${created_dir}" ]]; then
+    rm -rf -- "${created_dir}"
+  fi
+}
+
+# Test 7: Remote fetch without DEBUG cleans up tempdir
+test_remote_fetch_cleans_tempdir() {
+  test_log "Test Suite: Remote fetch cleans up tempdir without DEBUG"
+  local dest_dir="${TMP_DIR}/dest-remote-clean"
+  local custom_tmp="${TMP_DIR}/clean-tmpdir"
+  mkdir -p "${custom_tmp}"
+
+  local output exit_code
+  output=$(TMPDIR="${custom_tmp}" DEBUG="" PATH="${MOCK_BIN_DIR}:${PATH}" "${TARGET_SCRIPT}" "bitnami/redis" "${dest_dir}" "17.3.1" 2>&1)
+  exit_code=$?
+
+  assert_exit_code 0 "$exit_code" "fetch.sh remote fetch succeeds without DEBUG"
+  local remaining
+  remaining=$(find "${custom_tmp}" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
+  assert_equals "0" "${remaining}" "Tempdir cleaned up on normal exit"
+}
+
 # Run test suites
 test_help
 test_missing_args
 test_local_copy
 test_remote_fetch
 test_local_copy_absolute_path
+test_remote_fetch_debug_mode
+test_remote_fetch_cleans_tempdir
 
 print_test_summary
