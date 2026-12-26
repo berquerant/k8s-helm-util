@@ -43,7 +43,7 @@ if [[ -z "$name" ]] ; then
 fi
 
 select_release() {
-  yq ".releases[] | select(.name == \"${name}\")" "$state"
+  REL_NAME="$name" yq '.releases[] | select(.name == strenv(REL_NAME))' "$state"
 }
 
 chart="$(select_release | yq -r .chart)"
@@ -55,7 +55,7 @@ reponame="$(echo "$chart" | cut -d / -f 1)"
 chartname="$(echo "$chart" | cut -d / -f 2)"
 
 select_repository() {
-  yq ".repositories[] | select(.name == \"${reponame}\")" "$state"
+  REPO_NAME="$reponame" yq '.repositories[] | select(.name == strenv(REPO_NAME))' "$state"
 }
 
 url="$(select_repository | yq -r .url)"

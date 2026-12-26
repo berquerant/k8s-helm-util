@@ -53,7 +53,7 @@ fi
 
 select_dep() {
   helm show chart "$chart" --version "$version" |\
-    yq ".dependencies[] | select(.name == \"${name}\")"
+    DEP_NAME="$name" yq '.dependencies[] | select(.name == strenv(DEP_NAME))'
 }
 
 depchart="$(select_dep | yq -r .name)"

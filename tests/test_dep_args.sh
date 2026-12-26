@@ -118,11 +118,24 @@ test_nonexistent_dependency() {
   assert_contains "$output" "null" "Output contains null for unmatched dependency fields"
 }
 
+# Test 6: Injection-safe dependency name handling
+test_injection_safety() {
+  test_log "Test Suite: Injection-safe dependency name handling"
+  local output exit_code
+
+  output=$(SECRET_CANARY="leaked_secret_value" "${TARGET_SCRIPT}" "my-chart" "1.0.0" 'x") | env(SECRET_CANARY) | select("" == "' 2>&1)
+  exit_code=$?
+
+  assert_exit_code 0 "$exit_code" "dep-args.sh does not fail on quote-containing dependency name"
+  assert_equals "0" "$([[ "$output" == *"leaked_secret_value"* ]] && echo 1 || echo 0)" "yq expression injection blocked"
+}
+
 # Run test suites
 test_help
 test_missing_args
 test_http_dependency
 test_oci_dependency
 test_nonexistent_dependency
+test_injection_safety
 
 print_test_summary

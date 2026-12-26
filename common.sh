@@ -5,20 +5,36 @@ log() {
 }
 
 debug() {
-  if [[ -n "$DEBUG" ]] ; then
+  if [[ -n "${DEBUG:-}" ]] ; then
     log "$@"
   fi
 }
 
+__KHU_TEMPDIRS=()
+
+__cleanup_tempdirs() {
+  local __d
+  for __d in "${__KHU_TEMPDIRS[@]}"; do
+    if [[ -n "$__d" && -d "$__d" ]]; then
+      rm -rf -- "$__d"
+    fi
+  done
+}
+
 tempdir() {
-  local __tmpd
-  __tmpd="$(mktemp -d)"
-  debug "tempdir: ${__tmpd}"
-  if [[ -n "$DEBUG" ]] ; then
-    # shellcheck disable=SC2064
-    trap "rm -rf ${__tmpd}" EXIT
+  local -r __khu_var="${1:-}"
+  local __khu_tmpd
+  __khu_tmpd="$(mktemp -d)"
+  debug "tempdir: ${__khu_tmpd}"
+  if [[ -n "$__khu_var" ]]; then
+    if [[ -z "${DEBUG:-}" ]]; then
+      __KHU_TEMPDIRS+=("$__khu_tmpd")
+      trap '__cleanup_tempdirs' EXIT
+    fi
+    printf -v "$__khu_var" '%s' "$__khu_tmpd"
+  else
+    echo "$__khu_tmpd"
   fi
-  echo "$__tmpd"
 }
 
 run_with_debug() {

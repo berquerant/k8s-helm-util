@@ -149,6 +149,30 @@ EOF
   assert_contains "$output" "null" "Output contains null for unmatched release fields"
 }
 
+# Test 7: Injection-safe release name handling
+test_injection_safety() {
+  test_log "Test Suite: Injection-safe release name handling"
+  local helmfile_path="${TMP_DIR}/test_helmfile_inj.yaml"
+
+  cat <<EOF > "${helmfile_path}"
+repositories:
+  - name: stable
+    url: https://charts.helm.sh/stable
+
+releases:
+  - name: existing-release
+    chart: stable/nginx-ingress
+    version: 1.41.3
+EOF
+
+  local output exit_code
+  output=$(SECRET_CANARY="leaked_secret_value" "${TARGET_SCRIPT}" 'x") | env(SECRET_CANARY) | select("" == "' "${helmfile_path}" 2>&1)
+  exit_code=$?
+
+  assert_exit_code 0 "$exit_code" "helmfile-args.sh does not fail on quote-containing release name"
+  assert_equals "0" "$([[ "$output" == *"leaked_secret_value"* ]] && echo 1 || echo 0)" "yq expression injection blocked"
+}
+
 # Run test suites
 test_help
 test_missing_args
@@ -156,5 +180,6 @@ test_http_repository
 test_oci_repository
 test_default_state_file
 test_nonexistent_release
+test_injection_safety
 
 print_test_summary

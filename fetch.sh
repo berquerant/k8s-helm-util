@@ -28,7 +28,7 @@ fetch() {
   local -r __dest_dir="$2"
   local -r __version="$3"
   local __tmpd
-  __tmpd="$(tempdir)"
+  tempdir __tmpd
   run_with_debug helm fetch "$__src" --version "$__version" --untar --untardir "$__tmpd"
   local __tempchartd
   __tmpchartd="${__tmpd}/$(ls -1 "$__tmpd")"
